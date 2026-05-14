@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>todolist 예제 (간단) / 다크모드</title>
+
+    <style>
+      body.dark {
+        background-color: rgb(0, 0, 0);
+        color: #ffffff;
+      }
+      button {
+        background-color: rgb(0, 0, 0);
+        color: #ffffff;
+      }
+      button.dark {
+        background-color: whitesmoke;
+        color: black;
+      }
+    </style>
+  </head>
+  <body>
+    <button id="darkBtn">다크모드</button>
+
+    <div class="box">
+      <h1>Todo List</h1>
+      <input type="text" id="todoInput" placeholder="할 일 입력" />
+      <button id="todoBtn">추가</button>
+      <ul id="todoList">
+        <!-- js 출력 -->
+      </ul>
+      <button class="allBtn">전체 삭제</button>
+    </div>
+
+    <script>
+      const todoInput = document.querySelector("#todoInput");
+      const todoBtn = document.querySelector("#todoBtn");
+      const todoList = document.querySelector("#todoList");
+      const allBtn = document.querySelector(".allBtn");
+
+      // 다크모드
+      const darkBtn = document.querySelector("#darkBtn");
+      const btns = document.querySelectorAll("button");
+
+      // 저장된 테마 불러오기
+      const theme = localStorage.getItem("theme");
+
+      // 처음 실행 시, 로컬 스토리지에 저장된 테마 불러오기
+      if (theme === "dark") {
+        document.body.classList.add("dark");
+
+        btns.forEach((btn) => {
+          btn.classList.add("dark");
+        });
+
+        // 글자 변경
+        darkBtn.textContent = "라이트모드";
+      } else {
+        darkBtn.textContent = "다크모드";
+      }
+
+      // 다크모드 버튼 클릭 시
+      darkBtn.addEventListener("click", () => {
+        // body에 dark 클래스 추가
+        document.body.classList.toggle("dark");
+
+        // 모든 버튼 dark 토글
+        btns.forEach((btn) => {
+          btn.classList.toggle("dark");
+        });
+
+        // 로컬 스토리지에 저장 (버튼)
+        if (document.body.classList.contains("dark")) {
+          localStorage.setItem("theme", "dark");
+          darkBtn.textContent = "라이트모드";
+        } else {
+          localStorage.setItem("theme", "light");
+          darkBtn.textContent = "다크모드";
+        }
+
+        // 로컬 스토리지에 저장 (배경)
+        // body에 "dark"가 있으면, theme를 "dark"로 저장 / 아니면, "light"
+        if (document.body.classList.contains("dark")) {
+          localStorage.setItem("theme", "dark");
+        } else {
+          localStorage.setItem("theme", "light");
+        }
+      });
+
+      // todo 배열
+      let todos = JSON.parse(localStorage.getItem("todos")) || [];
+
+      // 추가 버튼
+      todoBtn.addEventListener("click", () => {
+        // 공백 방지
+        if (todoInput.value.trim() === "") {
+          alert("내용을 입력하세요.");
+          return;
+        }
+        // 배열 추가
+        todos.push(todoInput.value);
+        // 저장
+        localStorage.setItem("todos", JSON.stringify(todos));
+        // 출력
+        renderTodo();
+        // 입력창 초기화
+        todoInput.value = "";
+      });
+
+      // todo 출력 함수
+      function renderTodo() {
+        todoList.innerHTML = "";
+        todos.forEach((item, index) => {
+          todoList.innerHTML += `<li>${index + 1}. ${item} <button onclick="removeTodo(${index})">삭제</button></li>`;
+        });
+      }
+
+      // removeTodo() 삭제 함수
+      function removeTodo(index) {
+        // 배열 삭제
+        todos.splice(index, 1); // 해당 인덱스 배열 1개 삭제
+        // 다시 저장
+        localStorage.setItem("todos", JSON.stringify(todos));
+        // 화면 다시 출력
+        renderTodo();
+      }
+
+      // 전체 삭제
+      allBtn.addEventListener("click", () => {
+        // 로컬 스토리지 삭제
+        localStorage.removeItem("todos");
+        // 배열 삭제
+        todos = [];
+        // 화면 다시 출력
+        renderTodo();
+      });
+
+      // 출력
+      renderTodo();
+    </script>
+  </body>
+</html>
